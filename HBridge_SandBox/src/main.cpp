@@ -1,5 +1,7 @@
 #include "HardwareSerial.h"
 #include <Arduino.h>
+
+#include <Encoder.h>
 #include <BTS7960.h>
 
 // copied from examples

@@ -1,0 +1,7 @@
+{
+    "clangd.path": "/home/hardy/.platformio/packages/tool-clangd-esp/bin/clangd",
+    "clangd.arguments": [
+        "--compile-commands-dir=/home/hardy/Documents/Bateaux/AmzerGozh/Equipements/Projet-Pilote/AGPilote/HBridge_SandBox/.cache/clangd",
+        "--query-driver=/home/hardy/.platformio/packages/toolchain-*/bin/*,/home/hardy/.platformio/packages/tool-*/bin/*"
+    ]
+}

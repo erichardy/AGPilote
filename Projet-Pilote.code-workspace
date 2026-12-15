@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": ".."
+		}
+	],
+	"settings": {
+		"clangd.arguments": [
+			"--compile-commands-dir=/home/hardy/Electronique/Projets/SingleWaterTimer/.cache/clangd",
+			"--query-driver=/home/hardy/.platformio/packages/toolchain-*/bin/*,/home/hardy/.platformio/packages/tool-*/bin/*"
+		]
+	}
+}
