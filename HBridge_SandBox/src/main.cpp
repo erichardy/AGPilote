@@ -132,14 +132,4 @@ void loop() {
   display.display();
 
   delay(20);
-
-  /* Serial.print("dans loop : ");
-  Serial.println(i);
-  display.setCursor(0, 0);
-  display.clearDisplay();
-  display.print(i);
-  display.display();
-  delay(1000);
-  i++;
-  */
 }
