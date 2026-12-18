@@ -41,12 +41,55 @@ bool buttonPressed = false;
 unsigned long lastChangeTime = 0;
 int clickCount = 0;
 
-#include <BTS7960.h>
-// copied from examples
-const uint8_t EN = 8;
-const uint8_t L_PWM = 9;
-const uint8_t R_PWM = 10;
+// BTS7960: pins 9 and 10 share Timer1, so they get the same PWM frequency.
+#define PIN_R_EN 7  // right half-bridge enable
+#define PIN_L_EN 8  // left half-bridge enable
+#define PIN_RPWM 9  // PWM forward
+#define PIN_LPWM 10 // PWM reverse
 
+// --- Motor settings ---
+const int8_t SPEED_STEP = 5;    // % per encoder detent
+const int8_t SPEED_LIMIT = 100; // max speed in %
+
+// Apply a speed in percent (-100..100) to the BTS7960
+void setMotorSpeed(int8_t speedPercent) {
+  uint8_t pwm = map(abs(speedPercent), 0, 100, 0, 255);
+  if (speedPercent > 0) {
+    analogWrite(PIN_LPWM, 0);
+    analogWrite(PIN_RPWM, pwm);
+  } else if (speedPercent < 0) {
+    analogWrite(PIN_RPWM, 0);
+    analogWrite(PIN_LPWM, pwm);
+  } else {
+    analogWrite(PIN_RPWM, 0);
+    analogWrite(PIN_LPWM, 0);
+  }
+}
+
+void drawScreen(int8_t speedPercent) {
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setCursor(0, 0);
+  display.print(F("BTS7960 motor"));
+
+  display.setTextSize(2);
+  display.setCursor(0, 15);
+  display.print(speedPercent);
+  display.print(F("%"));
+
+  display.setTextSize(1);
+  display.setCursor(50, 15);
+  if (speedPercent > 0)
+    display.print(F("Forward"));
+  else if (speedPercent < 0)
+    display.print(F("Reverse"));
+  else
+    display.print(F("Stopped"));
+  display.display();
+}
+
+/*
+#include <BTS7960.h>
 BTS7960 motorController(EN, L_PWM, R_PWM);
 
 void motor() {
@@ -65,10 +108,8 @@ void motor() {
   motorController.Disable();
   delay(5000);
 }
-// end copied
+*/
 
-// put function declarations here:
-int myFunction(int, int);
 int i;
 
 void setup() {
@@ -97,6 +138,21 @@ void setup() {
   lastState = (digitalRead(PIN_CLK) << 1) | digitalRead(PIN_DT);
   attachInterrupt(digitalPinToInterrupt(PIN_CLK), readEncoder, CHANGE);
   attachInterrupt(digitalPinToInterrupt(PIN_DT), readEncoder, CHANGE);
+
+  // Motor driver: start with everything off, then enable the half-bridges
+  pinMode(PIN_RPWM, OUTPUT);
+  pinMode(PIN_LPWM, OUTPUT);
+  pinMode(PIN_R_EN, OUTPUT);
+  pinMode(PIN_L_EN, OUTPUT);
+  analogWrite(PIN_RPWM, 0);
+  analogWrite(PIN_LPWM, 0);
+  digitalWrite(PIN_R_EN, HIGH);
+  digitalWrite(PIN_L_EN, HIGH);
+
+  // Timer1 prescaler /8 -> about 3.9 kHz PWM on pins 9 and 10 (quieter than 490
+  // Hz, well within the BTS7960 limit of 25 kHz). Comment out to keep the
+  // default.
+  TCCR1B = (TCCR1B & 0xF8) | 0x02;
 }
 
 void loop() {
@@ -107,17 +163,26 @@ void loop() {
     lastChangeTime = millis();
     buttonPressed = reading;
     if (buttonPressed) {
-      clickCount++;
+      noInterrupts();
       position = 0;
-    } // click = reset to zero
+      interrupts();
+    }
   }
 
   // Atomic copy of the value shared with the interrupt handler
   int16_t currentPosition;
   noInterrupts();
+  int16_t maxDetents = SPEED_LIMIT / SPEED_STEP;
+  position = constrain(position, -maxDetents, maxDetents);
   currentPosition = position;
   interrupts();
 
+  int8_t speedPercent = currentPosition * SPEED_STEP;
+
+  setMotorSpeed(speedPercent);
+  drawScreen(speedPercent);
+
+  /*
   display.clearDisplay();
   display.setTextSize(1);
   display.setCursor(0, 0);
@@ -130,6 +195,6 @@ void loop() {
   display.print(F("Clicks: "));
   display.print(clickCount);
   display.display();
-
+  */
   delay(20);
 }
