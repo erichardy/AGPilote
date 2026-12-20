@@ -1,15 +1,20 @@
-#include "HardwareSerial.h"
+/*
+Sandbox program to test the H-Bridge : BTS7960
+AmzerGozh/Equipements/Projet-Pilote/AGPilote/HBridge_SandBox/src
+*/
 #include <Arduino.h>
 
 // For ESP32 WROOM32 : PIN_SDA = 21 ; PIN_SCL = 22
+// Display
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 #include <Wire.h>
 #define WIRE Wire
-/* */
 Adafruit_SSD1306 display = Adafruit_SSD1306(128, 32, &WIRE);
 
-#include <Encoder.h>
+// END Display
+
+// Encoder
 #define PIN_CLK 2 // encoder A (INT0)
 #define PIN_DT 3  // encoder B (INT1)
 #define PIN_SW 4  // push button
@@ -40,6 +45,7 @@ void readEncoder() {
 bool buttonPressed = false;
 unsigned long lastChangeTime = 0;
 int clickCount = 0;
+// END Encoder
 
 // BTS7960: pins 9 and 10 share Timer1, so they get the same PWM frequency.
 #define PIN_R_EN 7  // right half-bridge enable
@@ -88,30 +94,6 @@ void drawScreen(int8_t speedPercent) {
   display.display();
 }
 
-/*
-#include <BTS7960.h>
-BTS7960 motorController(EN, L_PWM, R_PWM);
-
-void motor() {
-  motorController.Enable();
-
-  for (int speed = 0; speed < 255; speed += 10) {
-    motorController.TurnLeft(speed);
-    delay(100);
-  }
-  motorController.Stop();
-  for (int speed = 255; speed > 0; speed -= 10) {
-    motorController.TurnLeft(speed);
-    delay(100);
-  }
-  motorController.Stop();
-  motorController.Disable();
-  delay(5000);
-}
-*/
-
-int i;
-
 void setup() {
   //
   Serial.begin(115200);
@@ -156,7 +138,6 @@ void setup() {
 }
 
 void loop() {
-
   // Button
   bool reading = (digitalRead(PIN_SW) == LOW);
   if (reading != buttonPressed && millis() - lastChangeTime > 30) {
@@ -182,19 +163,5 @@ void loop() {
   setMotorSpeed(speedPercent);
   drawScreen(speedPercent);
 
-  /*
-  display.clearDisplay();
-  display.setTextSize(1);
-  display.setCursor(0, 0);
-  display.print(F("Rotary encoder"));
-  display.setTextSize(2);
-  display.setCursor(0, 15);
-  display.print(currentPosition);
-  display.setTextSize(1);
-  display.setCursor(50, 15);
-  display.print(F("Clicks: "));
-  display.print(clickCount);
-  display.display();
-  */
   delay(20);
 }
